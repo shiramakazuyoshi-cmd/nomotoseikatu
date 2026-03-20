@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ç½éã® TO DO ãªã¹ã</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --primary: #4a6fa5; --primary-light: #7898c8; --primary-dark: #2e4a78;
+    --accent: #e8645a; --success: #50b878; --warning: #e8a840;
+    --gold: #c8a96e; --gold-light: #e0c890;
+    --bg: #eef2f7; --card: #ffffff; --text: #2a3448; --text-light: #6878a0;
+    --border: #d0d8e8; --shadow: 0 3px 16px rgba(30,50,80,0.10); --radius: 14px;
+  }
+  body { font-family: 'Hiragino Maru Gothic Pro', 'BIZ UDGothic', 'Yu Gothic UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  #loginScreen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; background: linear-gradient(160deg, #1a2a48 0%, #243660 40%, #1e3050 100%); position: relative; overflow: hidden; }
+  #loginScreen::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, rgba(200,169,110,0.06) 0%, transparent 60%), radial-gradient(ellipse at 20% 80%, rgba(74,111,165,0.08) 0%, transparent 50%); pointer-events: none; }
+  .login-deco-top, .login-deco-bottom { position: absolute; left: 0; right: 0; text-align: center; font-size: 0.75em; letter-spacing: 10px; color: rgba(200,169,110,0.12); pointer-events: none; }
+  .login-deco-top { top: 14px; }
+  .login-deco-bottom { bottom: 14px; }
+
+  .login-card { background: rgba(255,255,255,0.97); border-radius: 18px; padding: 36px 28px; max-width: 420px; width: 100%; box-shadow: 0 16px 50px rgba(0,0,0,0.25); text-align: center; position: relative; border: 1px solid rgba(200,169,110,0.2); }
+  .login-logo { margin-bottom: 10px; }
+  .login-logo img { height: 90px; width: auto; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.15)); }
+  .login-card h2 { font-size: 1.4em; margin-bottom: 4px; color: var(--primary-dark); letter-spacing: 1px; }
+  .login-subtitle { font-size: 0.78em; color: var(--gold); margin-bottom: 18px; display: inline-block; padding: 4px 16px; border-radius: 4px; border: 1px solid rgba(200,169,110,0.3); letter-spacing: 2px; font-weight: 700; }
+  .login-card p { color: var(--text-light); margin-bottom: 18px; font-size: 0.9em; }
+  .login-card input[type="text"] { width: 100%; padding: 13px 16px; border: 2px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 1em; margin-bottom: 10px; transition: border-color 0.2s; background: #f8fafd; }
+  .login-card input[type="text"]:focus { outline: none; border-color: var(--primary); background: white; }
+  .room-select-area { margin: 14px 0; text-align: left; }
+  .room-select-area label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 0.9em; color: var(--primary-dark); letter-spacing: 0.5px; }
+  .room-list-container { max-height: 200px; overflow-y: auto; border: 2px solid var(--border); border-radius: 10px; background: #f8fafd; }
+  .room-list-container::-webkit-scrollbar { width: 5px; }
+  .room-list-container::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 3px; }
+  .room-option { padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--border); transition: background 0.15s; display: flex; align-items: center; gap: 10px; font-size: 0.92em; }
+  .room-option:last-child { border-bottom: none; }
+  .room-option:hover { background: #e8eef8; }
+  .room-option.selected { background: #d8e4f4; color: var(--primary-dark); font-weight: 700; }
+  .room-option.new-room { color: var(--primary); font-weight: 700; }
+  .room-option .room-icon { font-size: 1em; color: var(--gold); }
+  .room-option .room-name { flex: 1; }
+  .room-delete-btn { background: none; border: none; color: #c0c8d8; cursor: pointer; font-size: 0.9em; padding: 2px 6px; border-radius: 4px; transition: color 0.2s; flex-shrink: 0; }
+  .room-delete-btn:hover { color: var(--accent); }
+  .new-room-input { margin-top: 10px; display: none; }
+  .new-room-input.show { display: block; }
+  .info-box { background: #f0f4fa; border-radius: 10px; padding: 14px; margin: 14px 0; font-size: 0.8em; color: var(--text-light); text-align: left; border-left: 3px solid var(--gold); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 28px; border: none; border-radius: 10px; font-family: inherit; font-size: 1em; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; width: 100%; padding: 14px; font-size: 1em; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(46,74,120,0.3); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-secondary { background: var(--border); color: var(--text); }
+  .btn-secondary:hover { background: #b8c4d8; }
+  .btn-sm { padding: 8px 16px; font-size: 0.82em; border-radius: 8px; }
+  .btn-danger { background: var(--accent); color: white; }
+  .btn-danger:hover { background: #d05048; }
+  .btn-success { background: var(--success); color: white; }
+
+  #appScreen { display: none; }
+  .app-header { background: linear-gradient(135deg, #1e3050 0%, #2a4470 100%); color: white; padding: 14px 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 16px rgba(0,0,0,0.2); }
+  .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .header-title-area { display: flex; align-items: center; gap: 10px; flex: 1; }
+  .header-title-area img { height: 32px; width: auto; filter: brightness(1.3); }
+  .header-top h1 { font-size: 1.05em; flex: 1; letter-spacing: 1px; }
+  .header-actions { display: flex; gap: 6px; align-items: center; }
+  .header-btn { background: rgba(200,169,110,0.15); color: var(--gold-light); border: 1px solid rgba(200,169,110,0.25); border-radius: 8px; padding: 7px 12px; font-family: inherit; font-size: 0.78em; font-weight: 700; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  .header-btn:hover { background: rgba(200,169,110,0.28); }
+  .header-info { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 0.8em; color: rgba(255,255,255,0.7); }
+  .room-badge { background: rgba(200,169,110,0.12); padding: 3px 10px; border-radius: 6px; font-size: 0.85em; border: 1px solid rgba(200,169,110,0.2); }
+  .app-body { max-width: 800px; margin: 0 auto; padding: 20px 16px 100px; }
+  .section-deco { text-align: center; font-size: 0.7em; letter-spacing: 10px; color: rgba(74,111,165,0.2); margin: 14px 0 8px; pointer-events: none; }
+
+  .home-alerts { margin-bottom: 18px; }
+  .home-alerts h3 { font-size: 0.9em; color: var(--accent); margin-bottom: 8px; }
+  .alert-task { background: #fdf4f3; border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; padding: 12px 16px; margin-bottom: 8px; font-size: 0.86em; cursor: pointer; transition: background 0.15s, transform 0.15s; }
+  .alert-task:hover { background: #fce8e6; transform: translateX(3px); }
+  .alert-task .alert-room { font-size: 0.78em; color: var(--text-light); margin-top: 4px; }
+  .alert-task .alert-deadline { color: var(--accent); font-weight: 700; font-size: 0.84em; }
+  .alert-task .alert-go { font-size: 0.75em; color: var(--primary); margin-top: 4px; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+  .stat-card { background: var(--card); border-radius: var(--radius); padding: 14px 10px; text-align: center; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .stat-card .stat-icon { font-size: 1.2em; margin-bottom: 2px; }
+  .stat-card .num { font-size: 1.7em; font-weight: 700; color: var(--primary-dark); }
+  .stat-card .label { font-size: 0.7em; color: var(--text-light); margin-top: 2px; letter-spacing: 0.5px; }
+  .stat-card.warn .num { color: var(--warning); }
+  .stat-card.danger .num { color: var(--accent); }
+  .stat-card.success .num { color: var(--success); }
+
+  .task-form { background: var(--card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px; border: 1px solid var(--border); position: relative; }
+  .task-form::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--gold), var(--primary-light), var(--gold)); border-radius: 14px 14px 0 0; }
+  .task-form h3 { font-size: 0.98em; margin-bottom: 16px; color: var(--primary-dark); }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 0.82em; font-weight: 700; margin-bottom: 6px; color: var(--text-light); }
+  .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px 12px; border: 2px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 0.92em; transition: border-color 0.2s; background: #f8fafd; }
+  .form-group textarea { resize: vertical; min-height: 56px; }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--primary); background: white; }
+  .priority-group { display: flex; gap: 8px; }
+  .priority-btn { flex: 1; padding: 10px; border: 2px solid var(--border); border-radius: 8px; background: white; font-family: inherit; font-size: 0.86em; cursor: pointer; text-align: center; transition: all 0.2s; }
+  .priority-btn.active-high { border-color: #d85050; background: #fdf0ef; color: #d85050; font-weight: 700; }
+  .priority-btn.active-mid { border-color: #c89830; background: #fdf8ee; color: #c89830; font-weight: 700; }
+  .priority-btn.active-low { border-color: #40a068; background: #eef8f2; color: #40a068; font-weight: 700; }
+  .milestone-list, .link-list { margin-top: 8px; }
+  .milestone-item, .link-item { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .milestone-item input, .link-item input { flex: 1; padding: 8px 10px; border: 2px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 0.88em; background: #f8fafd; }
+  .remove-btn { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 1.1em; padding: 4px; }
+
+  .filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .filter-tab { padding: 7px 14px; border: 2px solid var(--border); border-radius: 20px; background: white; font-family: inherit; font-size: 0.8em; cursor: pointer; transition: all 0.2s; font-weight: 700; }
+  .filter-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+  .task-list { margin-top: 10px; }
+  .task-card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 10px; box-shadow: var(--shadow); border: 1px solid var(--border); border-left: 4px solid var(--primary); transition: transform 0.15s; }
+  .task-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(30,50,80,0.14); }
+  .task-card.priority-high { border-left-color: #d85050; }
+  .task-card.priority-mid { border-left-color: #c89830; }
+  .task-card.priority-low { border-left-color: #40a068; }
+  .task-card.done { opacity: 0.5; }
+  .task-card.done .task-title { text-decoration: line-through; }
+  .task-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .task-title { font-weight: 700; font-size: 0.98em; flex: 1; word-break: break-word; }
+  .task-actions { display: flex; gap: 3px; flex-shrink: 0; }
+  .task-actions button { background: none; border: none; cursor: pointer; font-size: 1.05em; padding: 4px; border-radius: 6px; transition: background 0.15s; }
+  .task-actions button:hover { background: #e8eef8; }
+  .task-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 0.76em; color: var(--text-light); }
+  .task-meta span { background: #f0f4fa; padding: 3px 8px; border-radius: 6px; }
+  .task-meta .overdue { background: #fdf0ef; color: #d85050; font-weight: 700; }
+  .task-meta .soon { background: #fdf8ee; color: #c89830; font-weight: 700; }
+  .task-milestones, .task-links { margin-top: 10px; }
+  .task-milestones h4, .task-links h4 { font-size: 0.8em; color: var(--text-light); margin-bottom: 4px; }
+  .milestone-check { display: flex; align-items: center; gap: 6px; font-size: 0.84em; padding: 3px 0; }
+  .milestone-check input[type="checkbox"] { accent-color: var(--primary); }
+  .task-links a { display: inline-block; font-size: 0.82em; color: white; background: var(--primary); text-decoration: none; padding: 5px 14px; border-radius: 8px; margin: 3px 4px 3px 0; word-break: break-all; transition: background 0.2s, transform 0.15s; }
+  .task-links a:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .task-comments { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+  .task-comments h4 { font-size: 0.8em; color: var(--text-light); margin-bottom: 6px; }
+  .comment { background: #f4f6fa; border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; font-size: 0.84em; position: relative; }
+  .comment .comment-author { font-weight: 700; color: var(--primary-dark); }
+  .comment .comment-date { font-size: 0.78em; color: var(--text-light); margin-left: 8px; }
+  .comment .comment-text { margin-top: 4px; word-break: break-word; }
+  .comment-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; }
+  .comment-actions button { background: none; border: none; cursor: pointer; font-size: 0.85em; padding: 2px 4px; border-radius: 4px; }
+  .comment-actions button:hover { background: #dce4f0; }
+  .comment-input { display: flex; gap: 8px; margin-top: 8px; }
+  .comment-input input { flex: 1; padding: 8px 12px; border: 2px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 0.88em; background: #f8fafd; }
+  .comment-input input:focus { outline: none; border-color: var(--primary); }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(20,30,50,0.6); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.show { display: flex; }
+  .modal-content { background: white; border-radius: 16px; padding: 28px 24px; max-width: 500px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(20,30,50,0.3); border: 1px solid var(--border); }
+  .modal-content h3 { margin-bottom: 16px; color: var(--primary-dark); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--primary-dark); color: white; padding: 12px 24px; border-radius: 10px; font-size: 0.88em; z-index: 300; opacity: 0; transition: all 0.3s; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+  .empty-state .emoji { font-size: 2.5em; margin-bottom: 10px; }
+
+  @media (max-width: 500px) { .stats-row { grid-template-columns: repeat(2, 1fr); } .header-top h1 { font-size: 0.92em; } .login-card { padding: 28px 18px; } .login-logo img { height: 72px; } }
+</style>
+</head>
+<body>
+<div id="loginScreen">
+  <div class="login-deco-top">â â â â â â â â â</div>
+  <div class="login-card">
+    <div class="login-logo"><img src="logo.png" alt="Logo"></div>
+    <h2>ç½éã® TO DO ãªã¹ã</h2>
+    <div class="login-subtitle">TASK MANAGEMENT</div>
+    <p>ååãå¥åãã¦ãã«ã¼ã ã«åå ãã¦ãã ãã</p>
+    <input type="text" id="userName" placeholder="ããªãã®åå">
+    <div class="room-select-area">
+      <label>â ã«ã¼ã ãé¸æ</label>
+      <div class="room-list-container" id="roomListContainer"></div>
+      <div class="new-room-input" id="newRoomInputArea"><input type="text" id="newRoomName" placeholder="æ°ããã«ã¼ã åãå¥å"></div>
+    </div>
+    <div class="home-alerts" id="homeAlerts" style="display:none;">
+      <h3>â  æéãè¿ãã¿ã¹ã¯ï¼1é±éä»¥åï¼</h3>
+      <div id="homeAlertList"></div>
+    </div>
+    <div class="info-box">åãã«ã¼ã ãé¸æããã¨è¤æ°äººã§åããªã¹ããå±æã§ãã¾ãã<br>ã¯ããã¦ä½ãå ´åã¯ãï¼ æ°è¦ã«ã¼ã ä½æããé¸ãã§ãã ããã</div>
+    <button class="btn btn-primary" id="joinBtn" onclick="joinRoom()">åå ãã â</button>
+  </div>
+  <div class="login-deco-bottom">â â â â â â â â â</div>
+</div>
+
+<div id="appScreen">
+  <div class="app-header">
+    <div class="header-top">
+      <div class="header-title-area"><img src="logo.png" alt="Logo"><h1>ç½éã® TO DO ãªã¹ã</h1></div>
+      <div class="header-actions"><button class="header-btn" onclick="copyRoomId()">ð ID</button><button class="header-btn" onclick="goHome()">â ãã¼ã </button></div>
+    </div>
+    <div class="header-info"><span id="currentUser"></span><span class="room-badge" id="currentRoomBadge"></span></div>
+  </div>
+  <div class="app-body">
+    <div class="section-deco">â â â â â</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-icon">ð</div><div class="num" id="statTotal">0</div><div class="label">åè¨</div></div>
+      <div class="stat-card success"><div class="stat-icon">â</div><div class="num" id="statDone">0</div><div class="label">å®äº</div></div>
+      <div class="stat-card warn"><div class="stat-icon">â±</div><div class="num" id="statSoon">0</div><div class="label">æéè¿ã</div></div>
+      <div class="stat-card danger"><div class="stat-icon">â </div><div class="num" id="statOverdue">0</div><div class="label">æéåã</div></div>
+    </div>
+    <div class="task-form">
+      <h3>âï¸ æ°ããã¿ã¹ã¯ãè¿½å </h3>
+      <div class="form-group"><label>ã¿ã¹ã¯åå®¹</label><textarea id="taskTitle" placeholder="ã¿ã¹ã¯ã®åå®¹ãå¥å" rows="2"></textarea></div>
+      <div class="form-group"><label>ð ç· ãåã</label><input type="date" id="taskDeadline"></div>
+      <div class="form-group"><label>ð¤ æå½è</label><select id="taskAssignee" onchange="handleAssigneeChange('taskAssignee','taskAssigneeCustom')"><option value="">æå½èãé¸æ</option></select><input type="text" id="taskAssigneeCustom" placeholder="æ°ããæå½èã®ååãå¥å" style="display:none;margin-top:8px;"></div>
+      <div class="form-group"><label>åªååº¦</label><div class="priority-group"><button class="priority-btn" onclick="setPriority('high', this)">ð´ é«</button><button class="priority-btn" onclick="setPriority('mid', this)">ð¡ ä¸­</button><button class="priority-btn" onclick="setPriority('low', this)">ð¢ ä½</button></div></div>
+      <div class="form-group"><label>ð éä¸­çµéã®ç¢ºèªæ¥ï¼ä»»æã»è¤æ°OKï¼</label><div class="milestone-list" id="milestoneList"></div><button class="btn btn-sm btn-secondary" onclick="addMilestone()">ï¼ è¿½å </button></div>
+      <div class="form-group"><label>ð é¢ä¿è³æã®ãªã³ã¯ï¼ä»»æã»è¤æ°OKï¼</label><div class="link-list" id="linkList"></div><button class="btn btn-sm btn-secondary" onclick="addLink()">ï¼ è¿½å </button></div>
+      <button class="btn btn-primary" onclick="addTask()">ï¼ ã¿ã¹ã¯ãè¿½å ãã</button>
+    </div>
+    <div class="section-deco">â â â â â</div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="setFilter('all', this)">ãã¹ã¦</button>
+      <button class="filter-tab" onclick="setFilter('active', this)">æªå®äº</button>
+      <button class="filter-tab" onclick="setFilter('done', this)">å®äºæ¸ã¿</button>
+      <button class="filter-tab" onclick="setFilter('mine', this)">èªåã®ã¿ã¹ã¯</button>
+      <button class="filter-tab" onclick="setFilter('soon', this)">â± æéè¿ã</button>
+      <button class="filter-tab" onclick="setFilter('overdue', this)">â  æéåã</button>
+    </div>
+    <div class="task-list" id="taskList"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="editModal"><div class="modal-content">
+  <h3 id="editModalTitle">âï¸ ã¿ã¹ã¯ãç·¨é</h3>
+  <div class="form-group"><label>ã¿ã¹ã¯åå®¹</label><textarea id="editTitle" rows="2"></textarea></div>
+  <div class="form-group"><label>ð ç· ãåã</label><input type="date" id="editDeadline"></div>
+  <div class="form-group"><label>ð¤ æå½è</label><select id="editAssignee" onchange="handleAssigneeChange('editAssignee','editAssigneeCustom')"><option value="">æå½èãé¸æ</option></select><input type="text" id="editAssigneeCustom" placeholder="æ°ããæå½èã®ååãå¥å" style="display:none;margin-top:8px;"></div>
+  <div class="form-group"><label>åªååº¦</label><div class="priority-group"><button class="priority-btn" onclick="setEditPriority('high', this)">ð´ é«</button><button class="priority-btn" onclick="setEditPriority('mid', this)">ð¡ ä¸­</button><button class="priority-btn" onclick="setEditPriority('low', this)">ð¢ ä½</button></div></div>
+  <div class="form-group"><label>ð éä¸­çµéã®ç¢ºèªæ¥</label><div class="milestone-list" id="editMilestoneList"></div><button class="btn btn-sm btn-secondary" onclick="addEditMilestone()">ï¼ è¿½å </button></div>
+  <div class="form-group"><label>ð é¢ä¿è³æã®ãªã³ã¯</label><div class="link-list" id="editLinkList"></div><button class="btn btn-sm btn-secondary" onclick="addEditLink()">ï¼ è¿½å </button></div>
+  <div class="modal-actions"><button class="btn btn-sm btn-secondary" onclick="closeEditModal()">ã­ã£ã³ã»ã«</button><button class="btn btn-sm btn-primary" style="width:auto" onclick="saveEdit()">ä¿å­ãã</button></div>
+</div></div>
+<div class="modal-overlay" id="confirmDialog"><div class="modal-content" style="max-width:380px;text-align:center;"><p id="confirmMessage" style="font-size:1.02em;margin-bottom:20px;"></p><div class="modal-actions" style="justify-content:center;"><button class="btn btn-sm btn-secondary" onclick="resolveConfirm(false)">ã­ã£ã³ã»ã«</button><button class="btn btn-sm btn-danger" onclick="resolveConfirm(true)">OK</button></div></div></div>
+<div class="modal-overlay" id="promptDialog"><div class="modal-content" style="max-width:420px;"><p id="promptMessage" style="font-size:1.02em;margin-bottom:12px;"></p><div class="form-group"><textarea id="promptInput" rows="3" style="width:100%;"></textarea></div><div class="modal-actions"><button class="btn btn-sm btn-secondary" onclick="resolvePrompt(null)">ã­ã£ã³ã»ã«</button><button class="btn btn-sm btn-primary" style="width:auto" onclick="resolvePrompt(document.getElementById('promptInput').value)">OK</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+let currentRoom='',currentUser='',currentPriority='mid',editPriority='mid',editingTaskId=null,currentFilter='all';
+const STORAGE_PREFIX='生活リハチャレンジ委員会_v1_';
+let _confirmResolve=null,_promptResolve=null;
+function customConfirm(msg){return new Promise(r=>{_confirmResolve=r;document.getElementById('confirmMessage').textContent=msg;document.getElementById('confirmDialog').classList.add('show');})}
+function resolveConfirm(v){document.getElementById('confirmDialog').classList.remove('show');if(_confirmResolve){_confirmResolve(v);_confirmResolve=null;}}
+function customPrompt(msg,def){return new Promise(r=>{_promptResolve=r;document.getElementById('promptMessage').textContent=msg;document.getElementById('promptInput').value=def||'';document.getElementById('promptDialog').classList.add('show');setTimeout(()=>document.getElementById('promptInput').focus(),100);})}
+function resolvePrompt(v){document.getElementById('promptDialog').classList.remove('show');if(_promptResolve){_promptResolve(v);_promptResolve=null;}}
+function generateId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+function daysUntil(ds){if(!ds)return Infinity;const d=new Date(ds),n=new Date();n.setHours(0,0,0,0);d.setHours(0,0,0,0);return Math.ceil((d-n)/(864e5))}
+function escapeHtml(s){if(!s)return'';return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function getAllRooms(){const r=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(STORAGE_PREFIX+'tasks_'))r.push(k.replace(STORAGE_PREFIX+'tasks_',''));}for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(STORAGE_PREFIX+'roomname_')){const id=k.replace(STORAGE_PREFIX+'roomname_','');if(!r.includes(id))r.push(id);}}return r;}
+function getRoomDisplayName(id){return localStorage.getItem(STORAGE_PREFIX+'roomname_'+id)||id}
+function setRoomDisplayName(id,n){localStorage.setItem(STORAGE_PREFIX+'roomname_'+id,n)}
+let selectedRoomOption=null;
+async function deleteRoom(roomId,event){event.stopPropagation();const name=getRoomDisplayName(roomId);const ok=await customConfirm('ã'+name+'ããåé¤ãã¾ããï¼\nã«ã¼ã åã®ãã¹ã¦ã®ã¿ã¹ã¯ãåé¤ããã¾ãã');if(!ok)return;localStorage.removeItem(STORAGE_PREFIX+'tasks_'+roomId);localStorage.removeItem(STORAGE_PREFIX+'roomname_'+roomId);localStorage.removeItem(STORAGE_PREFIX+'members_'+roomId);renderRoomList();renderHomeAlerts();showToast('ã«ã¼ã ãåé¤ãã¾ãã');}
+function renderRoomList(){const c=document.getElementById('roomListContainer'),rooms=getAllRooms();let h='<div class="room-option new-room" data-value="__new__" onclick="selectRoom(this)"><span class="room-icon">ï¼</span><span class="room-name">æ°è¦ã«ã¼ã ä½æ</span></div>';rooms.forEach(id=>{const n=getRoomDisplayName(id);h+=`<div class="room-option" data-value="${id}" onclick="selectRoom(this)"><span class="room-icon">â</span><span class="room-name">${escapeHtml(n)}</span><button class="room-delete-btn" onclick="deleteRoom('${id}',event)" title="åé¤">â</button></div>`;});c.innerHTML=h;selectedRoomOption=null;document.getElementById('newRoomInputArea').classList.remove('show');}
+function selectRoom(el){document.querySelectorAll('#roomListContainer .room-option').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');selectedRoomOption=el.getAttribute('data-value');if(selectedRoomOption==='__new__'){document.getElementById('newRoomInputArea').classList.add('show');document.getElementById('newRoomName').focus();}else{document.getElementById('newRoomInputArea').classList.remove('show');}}
+function jumpToRoom(roomId){const name=document.getElementById('userName').value.trim();if(!name){showToast('åã«ååãå¥åãã¦ãã ãã');return;}currentRoom=roomId;currentUser=name;addMember(name);updateAssigneeOptions();document.getElementById('loginScreen').style.display='none';document.getElementById('appScreen').style.display='block';document.getElementById('currentUser').textContent='â¸ '+name;document.getElementById('currentRoomBadge').textContent='â '+getRoomDisplayName(roomId);renderTasks();showToast('ã«ã¼ã ã«åå ãã¾ãã');}
+function renderHomeAlerts(){const rooms=getAllRooms(),alertTasks=[];rooms.forEach(roomId=>{const tasks=getTasks(roomId);tasks.forEach(t=>{if(t.done||!t.deadline)return;const d=daysUntil(t.deadline);if(d>=0&&d<=7)alertTasks.push({...t,roomId,roomName:getRoomDisplayName(roomId),daysLeft:d});});});const container=document.getElementById('homeAlerts'),list=document.getElementById('homeAlertList');if(!alertTasks.length){container.style.display='none';return;}alertTasks.sort((a,b)=>a.daysLeft-b.daysLeft);container.style.display='block';list.innerHTML=alertTasks.map(t=>{const dl=t.daysLeft===0?'ä»æ¥ã¾ã§':`ãã¨${t.daysLeft}æ¥`;return `<div class="alert-task" onclick="jumpToRoom('${t.roomId}')"><div><strong>${escapeHtml(t.title)}</strong></div><div class="alert-deadline">ð ${t.deadline}ï¼${dl}ï¼</div><div class="alert-room">â ${escapeHtml(t.roomName)}${t.assignee?' ï¼ '+escapeHtml(t.assignee):''}</div><div class="alert-go">â¸ ã¿ãããã¦ã«ã¼ã ãéã</div></div>`;}).join('');}
+function getTasks(roomId){const k=STORAGE_PREFIX+'tasks_'+(roomId||currentRoom);try{return JSON.parse(localStorage.getItem(k))||[];}catch{return[];}}
+function saveTasks(tasks,roomId){localStorage.setItem(STORAGE_PREFIX+'tasks_'+(roomId||currentRoom),JSON.stringify(tasks))}
+function getMembers(){try{return JSON.parse(localStorage.getItem(STORAGE_PREFIX+'members_'+currentRoom))||[];}catch{return[];}}
+function addMember(name){const m=getMembers();if(!m.includes(name)){m.push(name);localStorage.setItem(STORAGE_PREFIX+'members_'+currentRoom,JSON.stringify(m));}}
+function updateAssigneeOptions(){const m=getMembers();['taskAssignee','editAssignee'].forEach(id=>{const s=document.getElementById(id),c=s.value;s.innerHTML='<option value="">æå½èãé¸æ</option>'+m.map(x=>`<option value="${x}">${x}</option>`).join('')+'<option value="__custom__">â æå½èãå¥å...</option>';s.value=c;});}
+function handleAssigneeChange(sid,iid){const s=document.getElementById(sid),i=document.getElementById(iid);if(s.value==='__custom__'){i.style.display='block';i.value='';i.focus();}else{i.style.display='none';i.value='';}}
+function getAssigneeValue(sid,iid){const s=document.getElementById(sid),i=document.getElementById(iid);if(s.value==='__custom__'){const n=i.value.trim();if(n){addMember(n);updateAssigneeOptions();}return n;}return s.value;}
+function joinRoom(){const name=document.getElementById('userName').value.trim();if(!name){showToast('ååãå¥åãã¦ãã ãã');return;}let roomId;if(selectedRoomOption==='__new__'||!selectedRoomOption){if(selectedRoomOption==='__new__'){const rn=document.getElementById('newRoomName').value.trim();if(!rn){showToast('ã«ã¼ã åãå¥åãã¦ãã ãã');return;}roomId=generateId();setRoomDisplayName(roomId,rn);}else{roomId=generateId();setRoomDisplayName(roomId,'Room_'+roomId.slice(0,4));}}else{roomId=selectedRoomOption;}currentRoom=roomId;currentUser=name;addMember(name);updateAssigneeOptions();document.getElementById('loginScreen').style.display='none';document.getElementById('appScreen').style.display='block';document.getElementById('currentUser').textContent='â¸ '+name;document.getElementById('currentRoomBadge').textContent='â '+getRoomDisplayName(roomId);renderTasks();showToast('ã«ã¼ã ã«åå ãã¾ãã');}
+function goHome(){document.getElementById('appScreen').style.display='none';document.getElementById('loginScreen').style.display='flex';renderRoomList();renderHomeAlerts();document.getElementById('userName').value=currentUser;}
+function copyRoomId(){navigator.clipboard.writeText(currentRoom).then(()=>showToast('IDãã³ãã¼ãã¾ãã')).catch(()=>showToast('ID: '+currentRoom))}
+function setPriority(p,el){currentPriority=p;document.querySelectorAll('.task-form .priority-btn').forEach(b=>b.className='priority-btn');el.classList.add('active-'+p);}
+function setEditPriority(p,el){editPriority=p;document.querySelectorAll('#editModal .priority-btn').forEach(b=>b.className='priority-btn');el.classList.add('active-'+p);}
+function addMilestone(){const l=document.getElementById('milestoneList'),d=document.createElement('div');d.className='milestone-item';d.innerHTML='<input type="date"><button class="remove-btn" onclick="this.parentElement.remove()">â</button>';l.appendChild(d);}
+function addLink(){const l=document.getElementById('linkList'),d=document.createElement('div');d.className='link-item';d.innerHTML='<input type="text" placeholder="URLãå¥å"><button class="remove-btn" onclick="this.parentElement.remove()">â</button>';l.appendChild(d);}
+function addEditMilestone(){const l=document.getElementById('editMilestoneList'),d=document.createElement('div');d.className='milestone-item';d.innerHTML='<input type="date"><button class="remove-btn" onclick="this.parentElement.remove()">â</button>';l.appendChild(d);}
+function addEditLink(){const l=document.getElementById('editLinkList'),d=document.createElement('div');d.className='link-item';d.innerHTML='<input type="text" placeholder="URLãå¥å"><button class="remove-btn" onclick="this.parentElement.remove()">â</button>';l.appendChild(d);}
+function getMilestones(cid){return Array.from(document.querySelectorAll('#'+cid+' input[type="date"]')).map(i=>i.value).filter(v=>v);}
+function getLinks(cid){return Array.from(document.querySelectorAll('#'+cid+' input[type="text"]')).map(i=>i.value.trim()).filter(v=>v);}
+function addTask(){const title=document.getElementById('taskTitle').value.trim();if(!title){showToast('ã¿ã¹ã¯åå®¹ãå¥åãã¦ãã ãã');return;}const tasks=getTasks();tasks.push({id:generateId(),title,deadline:document.getElementById('taskDeadline').value,assignee:getAssigneeValue('taskAssignee','taskAssigneeCustom'),priority:currentPriority,milestones:getMilestones('milestoneList').map(d=>({date:d,done:false})),links:getLinks('linkList'),comments:[],done:false,createdAt:new Date().toISOString(),createdBy:currentUser});saveTasks(tasks);document.getElementById('taskTitle').value='';document.getElementById('taskDeadline').value='';document.getElementById('taskAssignee').value='';document.getElementById('taskAssigneeCustom').value='';document.getElementById('taskAssigneeCustom').style.display='none';document.getElementById('milestoneList').innerHTML='';document.getElementById('linkList').innerHTML='';currentPriority='mid';document.querySelectorAll('.task-form .priority-btn').forEach(b=>b.className='priority-btn');renderTasks();showToast('ã¿ã¹ã¯ãè¿½å ãã¾ãã');}
+function openEditModal(taskId){const tasks=getTasks(),task=tasks.find(t=>t.id===taskId);if(!task)return;editingTaskId=taskId;document.getElementById('editTitle').value=task.title;document.getElementById('editDeadline').value=task.deadline||'';updateAssigneeOptions();document.getElementById('editAssigneeCustom').style.display='none';document.getElementById('editAssigneeCustom').value='';setTimeout(()=>{document.getElementById('editAssignee').value=task.assignee||'';},0);editPriority=task.priority||'mid';document.querySelectorAll('#editModal .priority-btn').forEach(b=>b.className='priority-btn');const pBtn=document.querySelectorAll('#editModal .priority-btn');if(editPriority==='high')pBtn[0].classList.add('active-high');else if(editPriority==='mid')pBtn[1].classList.add('active-mid');else pBtn[2].classList.add('active-low');const ml=document.getElementById('editMilestoneList');ml.innerHTML='';(task.milestones||[]).forEach(m=>{const d=document.createElement('div');d.className='milestone-item';d.innerHTML=`<input type="date" value="${m.date||''}"><button class="remove-btn" onclick="this.parentElement.remove()">â</button>`;ml.appendChild(d);});const ll=document.getElementById('editLinkList');ll.innerHTML='';(task.links||[]).forEach(l=>{const d=document.createElement('div');d.className='link-item';d.innerHTML=`<input type="text" value="${escapeHtml(l)}" placeholder="URLãå¥å"><button class="remove-btn" onclick="this.parentElement.remove()">â</button>`;ll.appendChild(d);});document.getElementById('editModal').classList.add('show');}
+function closeEditModal(){document.getElementById('editModal').classList.remove('show');editingTaskId=null;}
+function saveEdit(){if(!editingTaskId)return;const tasks=getTasks(),idx=tasks.findIndex(t=>t.id===editingTaskId);if(idx===-1)return;tasks[idx].title=document.getElementById('editTitle').value.trim();tasks[idx].deadline=document.getElementById('editDeadline').value;tasks[idx].assignee=getAssigneeValue('editAssignee','editAssigneeCustom');tasks[idx].priority=editPriority;tasks[idx].milestones=getMilestones('editMilestoneList').map(d=>{const e=(tasks[idx].milestones||[]).find(m=>m.date===d);return e||{date:d,done:false};});tasks[idx].links=getLinks('editLinkList');saveTasks(tasks);closeEditModal();renderTasks();showToast('ã¿ã¹ã¯ãæ´æ°ãã¾ãã');}
+async function editComment(taskId,ci){const tasks=getTasks(),task=tasks.find(t=>t.id===taskId);if(!task||!task.comments[ci])return;const nt=await customPrompt('ã³ã¡ã³ããç·¨éï¼',task.comments[ci].text);if(nt===null)return;task.comments[ci].text=nt;task.comments[ci].editedAt=new Date().toISOString();saveTasks(tasks);renderTasks();showToast('ã³ã¡ã³ããæ´æ°ãã¾ãã');}
+async function deleteComment(taskId,ci){const ok=await customConfirm('ãã®ã³ã¡ã³ããåé¤ãã¾ããï¼');if(!ok)return;const tasks=getTasks(),task=tasks.find(t=>t.id===taskId);if(!task)return;task.comments.splice(ci,1);saveTasks(tasks);renderTasks();}
+function toggleTask(taskId){const tasks=getTasks(),task=tasks.find(t=>t.id===taskId);if(task){task.done=!task.done;saveTasks(tasks);renderTasks();showToast(task.done?'å®äºãã¾ãã':'æªå®äºã«æ»ãã¾ãã');}}
+async function deleteTask(taskId){const ok=await customConfirm('ãã®ã¿ã¹ã¯ãåé¤ãã¾ããï¼');if(!ok)return;saveTasks(getTasks().filter(t=>t.id!==taskId));renderTasks();showToast('åé¤ãã¾ãã');}
+function toggleMilestone(taskId,mi){const tasks=getTasks(),task=tasks.find(t=>t.id===taskId);if(task&&task.milestones[mi]){task.milestones[mi].done=!task.milestones[mi].done;saveTasks(tasks);renderTasks();}}
+function addComment(taskId){const input=document.getElementById('comment-'+taskId),text=input.value.trim();if(!text)return;const tasks=getTasks(),task=tasks.find(t=>t.id===taskId);if(task){task.comments.push({text,author:currentUser,createdAt:new Date().toISOString()});saveTasks(tasks);input.value='';renderTasks();}}
+function setFilter(f,el){currentFilter=f;document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderTasks();}
+function linkDisplayName(url){try{const u=new URL(url);return 'â '+u.hostname+(u.pathname.length>20?u.pathname.slice(0,20)+'...':u.pathname);}catch{return 'â '+(url.length>30?url.slice(0,30)+'...':url);}}
+function renderTasks(){const tasks=getTasks();let total=tasks.length,done=tasks.filter(t=>t.done).length;let soon=tasks.filter(t=>!t.done&&t.deadline&&daysUntil(t.deadline)>=0&&daysUntil(t.deadline)<=7).length;let overdue=tasks.filter(t=>!t.done&&t.deadline&&daysUntil(t.deadline)<0).length;document.getElementById('statTotal').textContent=total;document.getElementById('statDone').textContent=done;document.getElementById('statSoon').textContent=soon;document.getElementById('statOverdue').textContent=overdue;let filtered=tasks;switch(currentFilter){case 'active':filtered=tasks.filter(t=>!t.done);break;case 'done':filtered=tasks.filter(t=>t.done);break;case 'mine':filtered=tasks.filter(t=>t.assignee===currentUser);break;case 'soon':filtered=tasks.filter(t=>!t.done&&t.deadline&&daysUntil(t.deadline)>=0&&daysUntil(t.deadline)<=7);break;case 'overdue':filtered=tasks.filter(t=>!t.done&&t.deadline&&daysUntil(t.deadline)<0);break;}const po={high:0,mid:1,low:2};filtered.sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;const pa=po[a.priority]??1,pb=po[b.priority]??1;if(pa!==pb)return pa-pb;if(a.deadline&&b.deadline)return a.deadline.localeCompare(b.deadline);if(a.deadline)return -1;return 1;});const list=document.getElementById('taskList');if(!filtered.length){list.innerHTML='<div class="empty-state"><div class="emoji">â</div><p>ã¿ã¹ã¯ãããã¾ãã</p></div>';return;}list.innerHTML=filtered.map(task=>{const days=daysUntil(task.deadline);let dc='',dl='';if(task.deadline&&!task.done){if(days<0){dc='overdue';dl=Math.abs(days)+'æ¥è¶é';}else if(days===0){dc='soon';dl='ä»æ¥ã¾ã§';}else if(days<=7){dc='soon';dl='ãã¨'+days+'æ¥';}}const pc='priority-'+(task.priority||'mid');return `<div class="task-card ${pc} ${task.done?'done':''}"><div class="task-header"><div class="task-title">${escapeHtml(task.title)}</div><div class="task-actions"><button onclick="openEditModal('${task.id}')" title="ç·¨é">â</button><button onclick="toggleTask('${task.id}')" title="${task.done?'æ»ã':'å®äº'}">${task.done?'â©':'â'}</button><button onclick="deleteTask('${task.id}')" title="åé¤">â</button></div></div><div class="task-meta">${task.deadline?`<span class="${dc}">ð ${task.deadline}${dl?' ('+dl+')':''}</span>`:''}${task.assignee?`<span>â¸ ${escapeHtml(task.assignee)}</span>`:''}<span>${task.priority==='high'?'ð´ é«':task.priority==='low'?'ð¢ ä½':'ð¡ ä¸­'}</span>${task.createdBy?`<span>by ${escapeHtml(task.createdBy)}</span>`:''}</div>${(task.milestones&&task.milestones.length)?`<div class="task-milestones"><h4>ð éä¸­çµéãã§ãã¯</h4>${task.milestones.map((m,i)=>`<div class="milestone-check"><input type="checkbox" ${m.done?'checked':''} onchange="toggleMilestone('${task.id}',${i})"><span style="${m.done?'text-decoration:line-through;opacity:0.5':''}">${m.date}</span></div>`).join('')}</div>`:''}${(task.links&&task.links.length)?`<div class="task-links"><h4>ð é¢ä¿è³æ</h4>${task.links.map(l=>`<a href="${escapeHtml(l)}" target="_blank" rel="noopener">${linkDisplayName(l)}</a>`).join('')}</div>`:''}<div class="task-comments"><h4>ð¬ ã³ã¡ã³ã (${(task.comments||[]).length})</h4>${(task.comments||[]).map((c,i)=>`<div class="comment"><div><span class="comment-author">${escapeHtml(c.author)}</span><span class="comment-date">${new Date(c.createdAt).toLocaleDateString('ja-JP')}${c.editedAt?' (ç·¨éæ¸)':''}</span></div><div class="comment-text">${escapeHtml(c.text)}</div><div class="comment-actions"><button onclick="editComment('${task.id}',${i})" title="ç·¨é">â</button><button onclick="deleteComment('${task.id}',${i})" title="åé¤">â</button></div></div>`).join('')}<div class="comment-input"><input type="text" id="comment-${task.id}" placeholder="ã³ã¡ã³ããå¥å..." onkeydown="if(event.key==='Enter')addComment('${task.id}')"><button class="btn btn-sm btn-primary" style="width:auto;padding:8px 14px;" onclick="addComment('${task.id}')">éä¿¡</button></div></div></div>`;}).join('');}
+window.addEventListener('DOMContentLoaded',()=>{renderRoomList();renderHomeAlerts();});
+</script>
+</body>
+</html>
